@@ -166,3 +166,38 @@ export async function deriveUserId(publicKey: CryptoKey): Promise<string> {
   const fullHex = hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
   return fullHex.slice(0, 16);
 }
+
+// ==========================================
+// 6. Цифровая подпись ECDSA (для аутентификации)
+// ==========================================
+
+/**
+ * Генерирует пару ключей ECDSA P-256 для подписи вызовов (Challenge) при входе.
+ */
+export async function generateSigningKeyPair(): Promise<CryptoKeyPair> {
+  return await window.crypto.subtle.generateKey(
+    {
+      name: 'ECDSA',
+      namedCurve: 'P-256',
+    },
+    true,
+    ['sign', 'verify'],
+  );
+}
+
+/**
+ * Подписывает строку Base64 (nonce от сервера) приватным ключом ECDSA.
+ * Возвращает подпись в Base64 (формат IEEE P1363 — совместим с .NET).
+ */
+export async function signChallenge(nonceBase64: string, privateSigningKey: CryptoKey): Promise<string> {
+  const dataBuffer = base64ToBuffer(nonceBase64);
+  const signatureBuffer = await window.crypto.subtle.sign(
+    {
+      name: 'ECDSA',
+      hash: { name: 'SHA-256' },
+    },
+    privateSigningKey,
+    dataBuffer,
+  );
+  return bufferToBase64(signatureBuffer);
+}

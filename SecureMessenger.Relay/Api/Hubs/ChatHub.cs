@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.SignalR;
 
-public class ChatHub(InMemoryRelayStore state, ILogger<ChatHub> logger) : Hub
+public class ChatHub(IRelayStore state, ILogger<ChatHub> logger) : Hub
 {
     public override Task OnConnectedAsync()
     {
